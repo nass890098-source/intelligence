@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Le Quiz de l’Intelligence</title>
+<meta name="claude:search" content="Quiz de 10 questions de logique, calcul et culture générale en français, à faire entre amis. Chaque joueur répond puis voit son score final et la correction. Style sombre et coloré façon jeu.">
+<style>
+:root{--bg:#f3f0ff;--card:#fff;--ink:#1d1a33;--sub:#6b6785;--main:#6c3df5;--ok:#17a263;--ko:#e5484d;--line:#ddd8f5;
+padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);box-sizing:border-box;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14112b;--card:#1f1b3f;--ink:#f1eeff;--sub:#a49fc7;--main:#9b7bff;--line:#352f66;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#14112b;--card:#1f1b3f;--ink:#f1eeff;--sub:#a49fc7;--main:#9b7bff;--line:#352f66;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Trebuchet MS",system-ui,sans-serif;display:flex;justify-content:center;padding:20px 16px 40px}
+main{width:100%;max-width:520px}
+h1{font-size:1.9rem;margin:8px 0 6px;line-height:1.15}
+p{color:var(--sub);line-height:1.5}
+.card{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:20px;margin-top:16px}
+.bar{height:8px;background:var(--line);border-radius:8px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--main);width:0;transition:width .3s}
+.q{font-size:1.15rem;font-weight:700;margin:14px 0}
+button{font:inherit;cursor:pointer;color:var(--ink)}
+.opt{display:block;width:100%;text-align:left;background:transparent;border:2px solid var(--line);border-radius:12px;padding:13px 14px;margin-top:10px;font-size:1rem}
+.opt:hover:not(:disabled){border-color:var(--main)}
+.opt.ok{border-color:var(--ok);background:rgba(23,162,99,.15)}
+.opt.ko{border-color:var(--ko);background:rgba(229,72,77,.15)}
+.opt:focus-visible,.go:focus-visible{outline:3px solid var(--main);outline-offset:2px}
+.go{background:var(--main);color:#fff;border:0;border-radius:12px;padding:13px 20px;font-weight:700;font-size:1rem;margin-top:16px;width:100%}
+.exp{margin-top:14px;padding:12px;border-radius:12px;background:var(--bg);font-size:.95rem;line-height:1.45}
+.score{font-size:3.2rem;font-weight:800;color:var(--main);margin:6px 0}
+input{font:inherit;width:100%;padding:12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);margin-top:10px}
+.rev{border-top:1px solid var(--line);padding:10px 0;font-size:.92rem}
+.hide{display:none}
+</style>
+</head>
+<body>
+<main>
+<section id="home">
+<h1>Le Quiz de l’Intelligence</h1>
+<p>10 questions de logique, calcul et culture. Une seule bonne réponse par question, pas de triche. À la fin, tu verras ton score à donner à ton pote qui fait le classement.</p>
+<div class="card">
+<label for="name">Ton prénom</label>
+<input id="name" maxlength="30" autocomplete="off" placeholder="Ex : Karim">
+<button class="go" id="start">Commencer</button>
+</div>
+</section>
+<section id="game" class="hide">
+<div class="bar"><i id="prog"></i></div>
+<div class="card">
+<p id="count" style="margin:0"></p>
+<div class="q" id="q"></div>
+<div id="opts"></div>
+<div class="exp hide" id="exp"></div>
+<button class="go hide" id="next">Suivant</button>
+</div>
+</section>
+<section id="end" class="hide">
+<div class="card" style="text-align:center">
+<p id="who" style="margin:0"></p>
+<div class="score" id="sc"></div>
+<p id="msg"></p>
+<p>Envoie ton score au chef du classement : <strong id="share"></strong></p>
+</div>
+<div class="card" id="review"></div>
+</section>
+</main>
+<script>
+const Q=[
+["Complète la suite : 2, 6, 12, 20, 30, ?",["40","42","44","36"],1,"Les écarts augmentent de 2 à chaque fois : +4, +6, +8, +10, +12. Donc 30 + 12 = 42."],
+["Si 5 machines fabriquent 5 objets en 5 minutes, combien de temps faut-il à 100 machines pour fabriquer 100 objets ?",["100 minutes","20 minutes","5 minutes","1 minute"],2,"Chaque machine fait 1 objet en 5 minutes, donc 100 machines font 100 objets en 5 minutes."],
+["Des nénuphars doublent de surface chaque jour et couvrent un lac en 48 jours. En combien de jours couvrent-ils la moitié du lac ?",["24 jours","47 jours","46 jours","40 jours"],1,"La surface double chaque jour : la veille du dernier jour, elle était à la moitié."],
+["Une raquette et une balle coûtent 1,10 € ensemble. La raquette coûte 1 € de plus que la balle. Combien coûte la balle ?",["10 centimes","5 centimes","15 centimes","1 centime"],1,"Balle 0,05 € + raquette 1,05 € = 1,10 €, avec 1 € d’écart."],
+["Quel est l’intrus : Mercure, Vénus, Lune, Mars ?",["Mercure","Vénus","Lune","Mars"],2,"La Lune est un satellite, les trois autres sont des planètes."],
+["Complète la suite de lettres : A, C, F, J, O, ?",["T","U","V","S"],1,"Les sauts augmentent de 1 : +2, +3, +4, +5, +6. O + 6 = U."],
+["Le père de Marie a 5 filles : Lala, Lele, Lili, Lolo et... ?",["Lulu","Lala","Marie","Léa"],2,"Le père de Marie a une fille qui s’appelle Marie."],
+["Combien font 15 % de 240 ?",["32","34","36","40"],2,"10 % = 24 et 5 % = 12, donc 15 % = 36."],
+["Quelle est la capitale de l’Australie ?",["Sydney","Melbourne","Canberra","Perth"],2,"C’est Canberra, pas Sydney ni Melbourne."],
+["Un fermier a 17 moutons. Tous sauf 9 meurent. Combien lui en reste-t-il ?",["8","9","17","0"],1,"« Tous sauf 9 » veut dire que 9 survivent."]
+];
+const $=id=>document.getElementById(id);
+let i=0,score=0,picks=[],name="";
+$("start").onclick=()=>{name=$("name").value.trim()||"Joueur";$("home").classList.add("hide");$("game").classList.remove("hide");show()};
+function show(){
+const q=Q[i];$("count").textContent="Question "+(i+1)+" sur "+Q.length;$("prog").style.width=(i/Q.length*100)+"%";
+$("q").textContent=q[0];$("exp").classList.add("hide");$("next").classList.add("hide");
+$("opts").innerHTML="";
+q[1].forEach((t,k)=>{const b=document.createElement("button");b.className="opt";b.textContent=t;b.onclick=()=>pick(k);$("opts").appendChild(b)});
+}
+function pick(k){
+const q=Q[i];picks.push(k);if(k===q[2])score++;
+[...$("opts").children].forEach((b,n)=>{b.disabled=true;if(n===q[2])b.classList.add("ok");else if(n===k)b.classList.add("ko")});
+$("exp").textContent=(k===q[2]?"Bonne réponse. ":"Raté. ")+q[3];$("exp").classList.remove("hide");
+$("next").textContent=i===Q.length-1?"Voir mon score":"Suivant";$("next").classList.remove("hide");
+}
+$("next").onclick=()=>{i++;if(i<Q.length)show();else finish()};
+function finish(){
+$("game").classList.add("hide");$("end").classList.remove("hide");
+$("who").textContent=name;$("sc").textContent=score+" / "+Q.length;
+$("msg").textContent=score>=9?"Cerveau en feu.":score>=7?"Solide.":score>=5?"Pas mal, mais peut mieux faire.":"Aïe, tu t’es fait piéger.";
+$("share").textContent=name+" "+score+"/"+Q.length;
+$("review").innerHTML="<strong>Correction</strong>"+Q.map((q,n)=>"<div class='rev'>"+(picks[n]===q[2]?"✅":"❌")+" "+q[0]+"<br><span style='color:var(--sub)'>Réponse : "+q[1][q[2]]+"</span></div>").join("");
+}
+</script>
+</body>
+</html>
